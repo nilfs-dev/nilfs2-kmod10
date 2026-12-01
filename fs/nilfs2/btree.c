@@ -10,7 +10,12 @@
 #include <linux/slab.h>
 #include <linux/string.h>
 #include <linux/errno.h>
+#include "kern_feature.h"
+#if HAVE_PAGEVEC_H
 #include <linux/pagevec.h>
+#else
+#include <linux/folio_batch.h>
+#endif /* HAVE_PAGEVEC_H */
 #include "nilfs.h"
 #include "page.h"
 #include "btnode.h"

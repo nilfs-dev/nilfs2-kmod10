@@ -14,9 +14,13 @@
 #include <linux/page-flags.h>
 #include <linux/list.h>
 #include <linux/highmem.h>
-#include <linux/pagevec.h>
-#include <linux/gfp.h>
 #include "kern_feature.h"
+#if HAVE_PAGEVEC_H
+#include <linux/pagevec.h>
+#else
+#include <linux/folio_batch.h>
+#endif /* HAVE_PAGEVEC_H */
+#include <linux/gfp.h>
 #include "nilfs.h"
 #include "page.h"
 #include "mdt.h"

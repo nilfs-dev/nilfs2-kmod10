@@ -19,11 +19,15 @@
 #include <linux/freezer.h>
 #include <linux/kthread.h>
 #include <linux/crc32.h>
+#include "kern_feature.h"
+#if HAVE_PAGEVEC_H
 #include <linux/pagevec.h>
+#else
+#include <linux/folio_batch.h>
+#endif /* HAVE_PAGEVEC_H */
 #include <linux/slab.h>
 #include <linux/sched/signal.h>
 
-#include "kern_feature.h"
 #include "nilfs.h"
 #include "btnode.h"
 #include "page.h"

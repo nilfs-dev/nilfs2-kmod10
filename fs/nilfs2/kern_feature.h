@@ -35,6 +35,9 @@
 #  if (RHEL_RELEASE_N >= 275)
 #   define	HAVE_MEMDESC_FLAGS_T				1
 #  endif
+#  if (RHEL_RELEASE_N >= 289)
+#   define	HAVE_PAGEVEC_H					0
+#  endif
 # else /* !defined(RHEL_RELEASE_N) */
 #  define	HAVE_FOLIO_BASED_WRITE_BEGIN_END		1
 #  if (RHEL_MINOR > 1)				/* RHEL_RELEASE_N >= 125 */
@@ -46,6 +49,7 @@
 #  endif
 #  if (RHEL_MINOR > 3)				/* RHEL_RELEASE_N >= 266 */
 #   define	HAVE_MEMDESC_FLAGS_T				1
+#   define	HAVE_PAGEVEC_H					0
 #  endif
 # endif
 #endif
@@ -97,6 +101,14 @@
 #ifndef HAVE_MEMDESC_FLAGS_T
 # define HAVE_MEMDESC_FLAGS_T \
 	(LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
+#endif
+/*
+ * pagevec.h was removed and references to it were replaced with
+ * folio_batch.h in kernel 7.1.
+ */
+#ifndef HAVE_PAGEVEC_H
+# define HAVE_PAGEVEC_H \
+	(LINUX_VERSION_CODE < KERNEL_VERSION(7, 1, 0))
 #endif
 #endif /* LINUX_VERSION_CODE */
 
