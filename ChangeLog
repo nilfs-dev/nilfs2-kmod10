@@ -1,3 +1,9 @@
+nilfs2-kmod10-4.1  Tue Dec 1, 2026 JST
+
+	* fix build issue occuring with the newer RHEL 10 kernel
+	  (RHEL_RELEASE == 289):
+	  - Make inclusion of pagevec.h and folio_batch.h switchable
+
 nilfs2-kmod10-4.0  Thu Oct 22, 2026 JST
 
 	* backport changes to migrate from the legacy Direct I/O implementation
