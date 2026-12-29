@@ -110,9 +110,17 @@
 # define HAVE_PAGEVEC_H \
 	(LINUX_VERSION_CODE < KERNEL_VERSION(7, 1, 0))
 #endif
+/*
+ * memcpy_folio() helper was added in kernel 6.16.
+ */
+#ifndef HAVE_MEMCPY_FOLIO
+# define HAVE_MEMCPY_FOLIO \
+	(LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0))
+#endif
 #endif /* LINUX_VERSION_CODE */
 
 
+#include <linux/highmem.h>
 #include <linux/fs.h>
 
 #if HAVE_FOLIO_BASED_WRITE_BEGIN_END
@@ -150,5 +158,34 @@
 #define timer_container_of(var, callback_timer, timer_fieldname) \
 	from_timer(var, callback_timer, timer_fieldname)
 #endif /* !HAVE_TIMER_CONTAINER_OF */
+
+#if !HAVE_MEMCPY_FOLIO
+static inline void memcpy_folio(struct folio *dst_folio, size_t dst_off,
+		struct folio *src_folio, size_t src_off, size_t len)
+{
+	VM_BUG_ON(dst_off + len > folio_size(dst_folio));
+	VM_BUG_ON(src_off + len > folio_size(src_folio));
+
+	do {
+		char *dst = kmap_local_folio(dst_folio, dst_off);
+		const char *src = kmap_local_folio(src_folio, src_off);
+		size_t chunk = len;
+
+		if (folio_test_highmem(dst_folio) &&
+		    chunk > PAGE_SIZE - offset_in_page(dst_off))
+			chunk = PAGE_SIZE - offset_in_page(dst_off);
+		if (folio_test_highmem(src_folio) &&
+		    chunk > PAGE_SIZE - offset_in_page(src_off))
+			chunk = PAGE_SIZE - offset_in_page(src_off);
+		memcpy(dst, src, chunk);
+		kunmap_local(src);
+		kunmap_local(dst);
+
+		dst_off += chunk;
+		src_off += chunk;
+		len -= chunk;
+	} while (len > 0);
+}
+#endif /* !HAVE_MEMCPY_FOLIO */
 
 #endif /* NILFS_KERN_FEATURE_H */
